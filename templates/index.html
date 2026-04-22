@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Encoder & Decoder</title>
+    <!-- Modern Typography: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-mesh"></div>
+    <div class="container">
+        <header>
+            <h1>Base64 Studio</h1>
+            <p>Encode & Decode files locally using Python bit manipulation.</p>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="forms-wrapper">
+            <!-- Encode Section -->
+            <div class="card encode-card">
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+                <h2>Encode File</h2>
+                <p>Upload a fresh file to generate a base64 encoded `.b64` text file.</p>
+                
+                <form action="/encode" method="POST" enctype="multipart/form-data" class="upload-form">
+                    <div class="file-drop-area" id="encode-drop">
+                        <span class="file-msg">Choose a file or drag it here...</span>
+                        <input class="file-input" type="file" name="file" required id="encode-file">
+                    </div>
+                    <button type="submit" class="btn primary-btn">
+                        <span>Encode Now</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="arrow-icon"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Decode Section -->
+            <div class="card decode-card">
+                <div class="card-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                </div>
+                <h2>Decode File</h2>
+                <p>Upload a `.b64` text file to restore its original binary/text format.</p>
+                
+                <form action="/decode" method="POST" enctype="multipart/form-data" class="upload-form">
+                    <div class="file-drop-area" id="decode-drop">
+                        <span class="file-msg">Choose a .b64 file or drag it here...</span>
+                        <input class="file-input" type="file" name="file" required id="decode-file">
+                    </div>
+                    <button type="submit" class="btn secondary-btn">
+                        <span>Decode Now</span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="arrow-icon"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        {% if encoded_result %}
+        <div class="result-section card" style="margin-top: 2rem; width: 100%;">
+            <h2>Encoded Result</h2>
+            <textarea readonly rows="8" class="result-box">{{ encoded_result }}</textarea>
+        </div>
+        {% endif %}
+
+        {% if decoded_result %}
+        <div class="result-section card" style="margin-top: 2rem; width: 100%;">
+            <h2>Decoded Result</h2>
+            <textarea readonly rows="8" class="result-box">{{ decoded_result }}</textarea>
+        </div>
+        {% endif %}
+        
+        <footer>
+            <p>Made with &hearts; using Python Bit Manipulation.</p>
+        </footer>
+    </div>
+
+    <!-- Minimal JS to handle file drops/inputs display mapping -->
+    <script>
+        function setupFileInput(areaId, inputId) {
+            const dropArea = document.getElementById(areaId);
+            const fileInput = document.getElementById(inputId);
+            const fileMsg = dropArea.querySelector('.file-msg');
+
+            fileInput.addEventListener('change', () => {
+                if(fileInput.files.length > 0) {
+                    fileMsg.textContent = fileInput.files[0].name;
+                    dropArea.classList.add('has-file');
+                } else {
+                    fileMsg.textContent = 'Choose a file or drag it here...';
+                    dropArea.classList.remove('has-file');
+                }
+            });
+
+            // visual drag effect
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropArea.classList.add('drag-over');
+            });
+
+            dropArea.addEventListener('dragleave', () => {
+                dropArea.classList.remove('drag-over');
+            });
+            
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropArea.classList.remove('drag-over');
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    const event = new Event('change');
+                    fileInput.dispatchEvent(event);
+                }
+            });
+        }
+
+        setupFileInput('encode-drop', 'encode-file');
+        setupFileInput('decode-drop', 'decode-file');
+    </script>
+</body>
+</html>
